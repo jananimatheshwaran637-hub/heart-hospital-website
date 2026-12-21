@@ -19,6 +19,7 @@ export function HeroSection({ ready, onNavigate }) {
   // Entrance animations (visual elements only — video never autoplays)
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
     const ctx = gsap.context(() => {
       if (prefersReduced) {
         gsap.set('.hero__reveal-el, .hero__line-inner', { y: 0, opacity: 1 });
@@ -26,9 +27,9 @@ export function HeroSection({ ready, onNavigate }) {
       }
 
       gsap.set('.hero__line-inner', { yPercent: 112, opacity: 0 });
-      gsap.set('.hero__reveal-el', { y: 24, opacity: 0 });
-      gsap.set(mediaWrapRef.current, { scale: 1.03 });
-      gsap.set(cardRef.current, { y: 36, opacity: 0 });
+      gsap.set('.hero__reveal-el', { y: 20, opacity: 0 });
+      gsap.set(mediaWrapRef.current, { scale: isDesktop ? 1.03 : 1 });
+      gsap.set(cardRef.current, { y: 28, opacity: 0 });
       gsap.set('.hero__float-icon', { scale: 0.7, opacity: 0 });
 
       if (ready) {
@@ -37,29 +38,31 @@ export function HeroSection({ ready, onNavigate }) {
         tl.to('.hero__line-inner', {
           yPercent: 0,
           opacity: 1,
-          duration: 1.0,
-          stagger: 0.14,
+          duration: 0.95,
+          stagger: 0.12,
         })
           .to(
             '.hero__reveal-el',
             {
               y: 0,
               opacity: 1,
-              duration: 0.85,
-              stagger: 0.1,
+              duration: 0.8,
+              stagger: 0.09,
             },
-            '-=0.7'
+            '-=0.65'
           )
           .to(
             cardRef.current,
             {
               y: 0,
               opacity: 1,
-              duration: 0.9,
+              duration: 0.85,
             },
-            '-=0.75'
-          )
-          .to(
+            '-=0.7'
+          );
+
+        if (isDesktop) {
+          tl.to(
             '.hero__float-icon',
             {
               scale: 1,
@@ -68,34 +71,37 @@ export function HeroSection({ ready, onNavigate }) {
               stagger: 0.14,
               ease: 'back.out(1.6)',
             },
-            '-=0.8'
+            '-=0.75'
           );
 
-        gsap.to('.hero__float-icon--a', {
-          y: -12,
-          rotation: 4,
-          duration: 3.4,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-        gsap.to('.hero__float-icon--b', {
-          y: 10,
-          rotation: -4,
-          duration: 4.1,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          delay: 0.4,
-        });
+          gsap.to('.hero__float-icon--a', {
+            y: -12,
+            rotation: 4,
+            duration: 3.4,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          });
+          gsap.to('.hero__float-icon--b', {
+            y: 10,
+            rotation: -4,
+            duration: 4.1,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            delay: 0.4,
+          });
+        }
 
-        gsap.to(scrollHintRef.current, {
-          y: 6,
-          duration: 1.4,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
+        if (scrollHintRef.current) {
+          gsap.to(scrollHintRef.current, {
+            y: 6,
+            duration: 1.4,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          });
+        }
       }
     }, sectionRef);
 
@@ -103,12 +109,12 @@ export function HeroSection({ ready, onNavigate }) {
   }, [ready]);
 
   // True GSAP ScrollTrigger pinned scroll-controlled video playback
+  // Separate responsive configurations: Desktop (>=1024px), Tablet (768-1023px), Mobile (<768px)
   useEffect(() => {
     const video = videoRef.current;
     const section = sectionRef.current;
     if (!video || !section) return undefined;
 
-    // Guarantee video stays paused on frame 0 (never autoplays)
     video.pause();
     if (video.readyState >= 1) {
       video.currentTime = 0;
@@ -129,16 +135,20 @@ export function HeroSection({ ready, onNavigate }) {
         playPromise
           .then(() => {
             video.pause();
-            video.currentTime = Math.min(video.currentTime || 0, Math.max(0, (video.duration || 0) - 0.04));
+            video.currentTime = Math.min(
+              video.currentTime || 0,
+              Math.max(0, (video.duration || 0) - 0.04)
+            );
           })
           .catch(() => {
-            // Ignored — video stays paused for scrubbing
+            // Keep paused for scroll-driven seeking
           });
       }
     };
     window.addEventListener('touchstart', primeVideo, { once: true, passive: true });
 
     let ctx = null;
+    let resizeTimer = null;
 
     const setupScrollVideo = () => {
       if (ctx) {
@@ -152,12 +162,28 @@ export function HeroSection({ ready, onNavigate }) {
       // Clamp slightly before EOF so Chromium never paints a black frame at 100% progress
       const safeDuration = Math.max(0, rawDuration - 0.04);
       video.pause();
-      video.currentTime = 0;
 
       ctx = gsap.context(() => {
         const mm = gsap.matchMedia();
 
-        const buildTimeline = (scrollEnd) => {
+        const createScrubTimeline = ({
+          scrollEnd,
+          scrubValue,
+          scaleFrom,
+          scaleTo,
+          fadeContent,
+          fadeCard,
+        }) => {
+          // Always ensure clean starting visual state when switching breakpoints
+          gsap.set(mediaWrapRef.current, { scale: scaleFrom, clearProps: 'transform' });
+          gsap.set(mediaWrapRef.current, { scale: scaleFrom });
+          if (!fadeContent) {
+            gsap.set(contentRef.current, { y: 0, opacity: 1 });
+          }
+          if (!fadeCard && cardRef.current) {
+            gsap.set(cardRef.current, { y: 0, opacity: 1 });
+          }
+
           const proxy = { time: 0 };
 
           const tl = gsap.timeline({
@@ -166,7 +192,7 @@ export function HeroSection({ ready, onNavigate }) {
               start: 'top top',
               end: scrollEnd,
               pin: true,
-              scrub: 1,
+              scrub: scrubValue,
               refreshPriority: 10,
               invalidateOnRefresh: true,
               anticipatePin: 1,
@@ -178,7 +204,7 @@ export function HeroSection({ ready, onNavigate }) {
             },
           });
 
-          // Direct scroll-to-frame seek (forward & reverse)
+          // Direct scroll-to-frame seek (smooth forward & reverse)
           tl.to(
             proxy,
             {
@@ -197,40 +223,79 @@ export function HeroSection({ ready, onNavigate }) {
             0
           );
 
-          // Subtle cinematic zoom tied strictly to the same scroll timeline
-          tl.fromTo(
-            mediaWrapRef.current,
-            { scale: 1.03 },
-            { scale: 1.1, ease: 'none', duration: 1 },
-            0
-          );
+          // Scale strictly tailored per viewport — zero unwanted crop on tablet/mobile
+          if (scaleFrom !== scaleTo) {
+            tl.fromTo(
+              mediaWrapRef.current,
+              { scale: scaleFrom },
+              { scale: scaleTo, ease: 'none', duration: 1 },
+              0
+            );
+          }
 
-          // Hold headline crisp through the opening frames, then gently ease aside so the full examination shines
-          tl.to(
-            contentRef.current,
-            {
-              y: -36,
-              opacity: 0.18,
-              ease: 'power1.inOut',
-              duration: 0.48,
-            },
-            0.44
-          );
+          // Desktop only: ease text aside in the second half so full-bleed consultation shines
+          if (fadeContent) {
+            tl.to(
+              contentRef.current,
+              {
+                y: -36,
+                opacity: 0.18,
+                ease: 'power1.inOut',
+                duration: 0.48,
+              },
+              0.44
+            );
+          }
 
-          tl.to(
-            cardRef.current,
-            {
-              y: -28,
-              opacity: 0,
-              ease: 'power1.inOut',
-              duration: 0.38,
-            },
-            0.35
-          );
+          if (fadeCard && cardRef.current) {
+            tl.to(
+              cardRef.current,
+              {
+                y: -28,
+                opacity: 0,
+                ease: 'power1.inOut',
+                duration: 0.38,
+              },
+              0.35
+            );
+          }
         };
 
-        mm.add('(min-width: 768px)', () => buildTimeline('+=3000'));
-        mm.add('(max-width: 767px)', () => buildTimeline('+=1800'));
+        // Desktop (>= 1024px): preserve original full-bleed cinematic animation
+        mm.add('(min-width: 1024px)', () =>
+          createScrubTimeline({
+            scrollEnd: '+=3000',
+            scrubValue: 1,
+            scaleFrom: 1.03,
+            scaleTo: 1.1,
+            fadeContent: true,
+            fadeCard: true,
+          })
+        );
+
+        // Tablet (768px - 1023px): composed cinema stage with uncropped doctor & moderate pin distance
+        mm.add('(min-width: 768px) and (max-width: 1023px)', () =>
+          createScrubTimeline({
+            scrollEnd: '+=2000',
+            scrubValue: 0.85,
+            scaleFrom: 1,
+            scaleTo: 1.02,
+            fadeContent: false,
+            fadeCard: false,
+          })
+        );
+
+        // Mobile (< 768px): full-frame uncropped video stage, crisp readable text, responsive pin distance
+        mm.add('(max-width: 767px)', () =>
+          createScrubTimeline({
+            scrollEnd: '+=1500',
+            scrubValue: 0.75,
+            scaleFrom: 1,
+            scaleTo: 1,
+            fadeContent: false,
+            fadeCard: false,
+          })
+        );
 
         return () => mm.revert();
       }, section);
@@ -240,7 +305,17 @@ export function HeroSection({ ready, onNavigate }) {
     };
 
     const handleLoadedMetadata = () => {
+      video.currentTime = 0;
       setupScrollVideo();
+    };
+
+    // Recalculate ScrollTrigger & pin spacers cleanly on resize / orientation change
+    const handleViewportChange = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      }, 180);
     };
 
     if (video.readyState >= 1 && Number.isFinite(video.duration) && video.duration > 0) {
@@ -249,8 +324,14 @@ export function HeroSection({ ready, onNavigate }) {
       video.addEventListener('loadedmetadata', handleLoadedMetadata, { once: true });
     }
 
+    window.addEventListener('resize', handleViewportChange, { passive: true });
+    window.addEventListener('orientationchange', handleViewportChange, { passive: true });
+
     return () => {
+      window.clearTimeout(resizeTimer);
       window.removeEventListener('touchstart', primeVideo);
+      window.removeEventListener('resize', handleViewportChange);
+      window.removeEventListener('orientationchange', handleViewportChange);
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
       if (ctx) {
         ctx.revert();
@@ -274,9 +355,15 @@ export function HeroSection({ ready, onNavigate }) {
         </div>
         <div className="hero__scrim" />
         <div className="hero__vignette" />
+        <div className="hero__stage-scrub" aria-hidden="true">
+          <span className="hero__stage-pill">
+            <span className="pulse-dot" />
+            <span>Scroll to animate</span>
+          </span>
+        </div>
       </div>
 
-      {/* Subtle floating medical visual elements */}
+      {/* Subtle floating medical visual elements (desktop) */}
       <div className="hero__floats" aria-hidden="true">
         <div className="hero__float-icon hero__float-icon--a">
           <HeartPulse size={20} />

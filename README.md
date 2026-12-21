@@ -8,7 +8,7 @@ A responsive, modern Heart Hospital website built with **React**, **Vite**, **GS
   - Pinned via GSAP `ScrollTrigger` (`pin: true`, `scrub: 1`, `invalidateOnRefresh: true`).
   - No `autoplay` and no `loop`: opens paused on frame 0 (`hero-first-frame.jpg`), advances frame-by-frame as you scroll down, freezes when you stop, and reverses smoothly as you scroll back up.
   - All-intra H.264 video (`public/videos/hero-consultation.mp4`, 96/96 I-frames, 1280×720, 24 fps) for instant, flicker-free forward and reverse seeking.
-  - Responsive pin distance: `+=3000` on desktop (`>= 768px`) and `+=1800` on mobile (`< 768px`).
+  - Responsive pin distance & composition: Desktop (`>= 1024px`) full-bleed `+=3000`, Tablet (`768px–1023px`) uncropped `16:9` stage `+=2000`, Mobile (`< 768px`) uncropped `16:9` `object-fit: contain` stage `+=1500` (plus side-by-side split layout in mobile landscape).
 - **Preloader & Adaptive Navigation**: SVG ECG stroke reveal preloader, frosted scroll-adaptive navbar with progress hairline, and full-screen mobile menu drawer.
 - **Full Hospital Sections**
   1. Hero Section (scroll-scrubbed consultation video)
