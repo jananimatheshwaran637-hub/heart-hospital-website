@@ -1,0 +1,50 @@
+:root {
+  /* Core Palette — inspired by the uploaded video & heart hospital branding */
+  --navy-950: #050f1e;
+  --navy-900: #08162b;
+  --navy-800: #0b1f3a;
+  --navy-700: #132d52;
+  --navy-600: #1d406e;
+
+  --white: #ffffff;
+  --surface: #f4f7fb;
+  --surface-alt: #eaf1f8;
+  --sky-mist: #d8eaf5;
+  --sky-muted: #7ea3c2;
+
+  --crimson: #c81e32;
+  --crimson-bright: #e02d44;
+  --crimson-glow: rgba(224, 45, 68, 0.35);
+
+  --gold-soft: #c9a96e;
+
+  /* Ink */
+  --ink-dark: #0a192f;
+  --ink-body: #334155;
+  --ink-muted: #64748b;
+  --ink-light: #f8fafc;
+  --ink-light-muted: rgba(248, 250, 252, 0.72);
+  --ink-light-subtle: rgba(248, 250, 252, 0.48);
+
+  /* Borders */
+  --line-dark: rgba(11, 31, 58, 0.12);
+  --line-light: rgba(255, 255, 255, 0.14);
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Layout */
+  --container: min(1380px, 92vw);
+  --nav-h: 78px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Transitions */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}

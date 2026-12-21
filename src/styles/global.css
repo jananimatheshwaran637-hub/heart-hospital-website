@@ -1,0 +1,317 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: auto; /* Lenis manages smooth scrolling */
+  background-color: var(--navy-900);
+  color: var(--ink-dark);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  line-height: 1.6;
+  background-color: var(--white);
+  color: var(--ink-dark);
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--crimson-bright);
+  outline-offset: 3px;
+}
+
+/* Utilities */
+.container {
+  width: var(--container);
+  margin-inline: auto;
+}
+
+.section-light {
+  background-color: var(--white);
+  color: var(--ink-dark);
+  position: relative;
+  overflow-x: clip;
+}
+
+.section-surface {
+  background-color: var(--surface);
+  color: var(--ink-dark);
+  position: relative;
+  overflow-x: clip;
+}
+
+.section-navy {
+  background-color: var(--navy-900);
+  color: var(--ink-light);
+  position: relative;
+  overflow-x: clip;
+}
+
+.section-navy-deep {
+  background-color: var(--navy-950);
+  color: var(--ink-light);
+  position: relative;
+  overflow-x: clip;
+}
+
+/* Typography helpers */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--crimson);
+}
+
+.eyebrow--light {
+  color: #f28492;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 1.5px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.display-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  font-size: clamp(2.25rem, 4.4vw, 4.1rem);
+}
+
+.serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.lead-text {
+  font-size: clamp(1rem, 1.35vw, 1.18rem);
+  line-height: 1.7;
+  color: var(--ink-body);
+}
+
+.lead-text--light {
+  color: var(--ink-light-muted);
+}
+
+/* Buttons */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1.75rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.35s var(--ease-out-expo), background-color 0.3s ease,
+    border-color 0.3s ease, box-shadow 0.35s ease, color 0.3s ease;
+  white-space: nowrap;
+}
+
+.btn svg {
+  transition: transform 0.35s var(--ease-out-expo);
+}
+
+.btn:hover svg {
+  transform: translateX(4px);
+}
+
+.btn--crimson {
+  background-color: var(--crimson);
+  color: var(--white);
+  box-shadow: 0 10px 30px -10px var(--crimson-glow);
+}
+
+.btn--crimson:hover {
+  background-color: var(--crimson-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px -10px rgba(224, 45, 68, 0.5);
+}
+
+.btn--navy {
+  background-color: var(--navy-800);
+  color: var(--white);
+}
+
+.btn--navy:hover {
+  background-color: var(--navy-700);
+  transform: translateY(-2px);
+}
+
+.btn--glass {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.btn--glass:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.65);
+  transform: translateY(-2px);
+}
+
+.btn--outline-dark {
+  background-color: transparent;
+  color: var(--navy-800);
+  border: 1px solid var(--line-dark);
+}
+
+.btn--outline-dark:hover {
+  border-color: var(--navy-800);
+  background-color: rgba(11, 31, 58, 0.04);
+}
+
+/* Line mask for GSAP reveal */
+.reveal-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.reveal-mask > span,
+.reveal-mask > em {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Subtle pulsing heartbeat dot */
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--crimson-bright);
+  flex-shrink: 0;
+}
+
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--crimson-bright);
+  opacity: 0;
+  animation: heartPulseRing 2.2s ease-out infinite;
+}
+
+@keyframes heartPulseRing {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes ecgTrace {
+  0% {
+    stroke-dashoffset: 600;
+    opacity: 0.25;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
+  }
+}
+
+.ecg-live-path {
+  stroke-dasharray: 600;
+  animation: ecgTrace 3.6s linear infinite;
+}
+
+/* Lenis smooth scroll helpers */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .pulse-dot::after {
+    animation: none;
+    opacity: 0.4;
+  }
+}
